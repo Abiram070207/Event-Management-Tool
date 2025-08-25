@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIT Event Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(100, 255, 218, 0.4);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Glassmorphism container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header with logo */
+        .header {
+            background: rgba(20, 20, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            border-radius: 24px;
+            padding: 20px 40px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideDown 1s ease-out;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(100, 255, 218, 0.3);
+            animation: pulse 2s infinite;
+            overflow: hidden;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .title-section h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #64ffda, #00e5ff, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .title-section p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #64ffda, #00e5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Filter buttons */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(20, 20, 35, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(100, 255, 218, 0.4) 0%, transparent 70%);
+            transition: all 0.5s ease;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .filter-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border-color: rgba(100, 255, 218, 0.6);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #0f3460, #1a1a2e);
+            border-color: #64ffda;
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Events grid */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .event-card {
+            background: rgba(20, 20, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            border-radius: 24px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            animation: fadeInUp 0.8s ease-out;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .event-card:hover::before {
+            left: 100%;
+        }
+
+        .event-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border-color: rgba(100, 255, 218, 0.4);
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .event-category {
+            background: linear-gradient(135deg, #64ffda, #00e5ff);
+            color: #0f0f23;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .event-date {
+            background: rgba(20, 20, 35, 0.9);
+            color: #64ffda;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .event-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .event-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .event-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .event-location {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .register-btn {
+            background: linear-gradient(135deg, #64ffda, #00e5ff);
+            color: #0f0f23;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .register-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(15, 15, 35, 0.3);
+            border-radius: 50%;
+            transition: all 0.4s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .register-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.5);
+        }
+
+        .register-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .title-section h1 {
+                font-size: 2rem;
+            }
+
+            .events-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .stats {
+                justify-content: center;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo">
+                    <img src="ritt.jpg" alt="RIT Logo">
+                </div>
+                <div class="title-section">
+                    <h1>RIT Event Hub</h1>
+                    <p>Discover amazing events, workshops & festivals</p>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">24</div>
+                    <div class="stat-label">Active Events</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1.2k</div>
+                    <div class="stat-label">Participants</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">85</div>
+                    <div class="stat-label">Workshops</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filter buttons -->
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All Events</button>
+            <button class="filter-btn" data-filter="workshop">Workshops</button>
+            <button class="filter-btn" data-filter="fest">Festivals</button>
+            <button class="filter-btn" data-filter="tech">Tech Events</button>
+            <button class="filter-btn" data-filter="cultural">Cultural</button>
+            <button class="filter-btn" data-filter="sports">Sports</button>
+        </div>
+
+        <!-- Events grid -->
+        <div class="events-grid" id="eventsGrid">
+            <!-- Events will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Sample events data
+        const eventsData = [
+            {
+                id: 1,
+                title: "AI & Machine Learning Summit",
+                description: "Explore the future of artificial intelligence with industry experts and cutting-edge research presentations.",
+                category: "tech",
+                date: "Dec 15, 2024",
+                location: "Steve Jobs - Ground Floor Auditorium",
+                type: "workshop"
+            },
+            {
+                id: 2,
+                title: "YATRA 2026",
+                description: "A fest worth a year, Held 3 days! 🌟 Experience the grandest celebration of talent, creativity, and culture at RIT's flagship event. Three epic days of non-stop entertainment, celebrity performances, competitions, and memories that last a lifetime. Join thousands in this spectacular journey of music, dance, drama, and pure magic! ✨",
+                category: "cultural",
+                date: "Dec 20-22, 2024",
+                location: "Entire Campus",
+                type: "fest"
+            },
+            {
+                id: 3,
+                title: "Cybersecurity Workshop",
+                description: "Learn about ethical hacking, network security, and protection strategies from industry professionals.",
+                category: "tech",
+                date: "Jan 8, 2025",
+                location: "Steve Jobs 120 Lab",
+                type: "workshop"
+            },
+            {
+                id: 4,
+                title: "Spring Sports Championship",
+                description: "Annual inter-college sports competition featuring basketball, football, and track events.",
+                category: "sports",
+                date: "Mar 15-20, 2025",
+                location: "RIT Playground",
+                type: "fest"
+            },
+            {
+                id: 5,
+                title: "Design Thinking Bootcamp",
+                description: "Master the principles of user-centered design and creative problem solving in this intensive workshop.",
+                category: "workshop",
+                date: "Feb 10, 2025",
+                location: "Innovation Lab",
+                type: "workshop"
+            },
+            {
+                id: 6,
+                title: "Music & Arts Festival",
+                description: "Showcase your talent in our annual music and arts festival with live performances and exhibitions.",
+                category: "cultural",
+                date: "Apr 5-7, 2025",
+                location: "Open Air Theatre",
+                type: "fest"
+            }
+        ];
+
+        // Create animated particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Render events
+        function renderEvents(events) {
+            const eventsGrid = document.getElementById('eventsGrid');
+            
+            if (events.length === 0) {
+                eventsGrid.innerHTML = '<div class="loading"><div class="loader"></div></div>';
+                return;
+            }
+
+            eventsGrid.innerHTML = events.map((event, index) => `
+                <div class="event-card" style="animation-delay: ${index * 0.1}s" data-category="${event.category}">
+                    <div class="event-header">
+                        <span class="event-category">${event.category}</span>
+                        <span class="event-date">${event.date}</span>
+                    </div>
+                    <h3 class="event-title">${event.title}</h3>
+                    <p class="event-description">${event.description}</p>
+                    <div class="event-footer">
+                        <span class="event-location">📍 ${event.location}</span>
+                        <button class="register-btn" onclick="registerEvent(${event.id})">Register Now</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter events
+        function filterEvents(category) {
+            let filteredEvents;
+            if (category === 'all') {
+                filteredEvents = eventsData;
+            } else {
+                filteredEvents = eventsData.filter(event => 
+                    event.category === category || event.type === category
+                );
+            }
+            renderEvents(filteredEvents);
+        }
+
+        // Register event function
+        function registerEvent(eventId) {
+            const event = eventsData.find(e => e.id === eventId);
+            alert(`Successfully registered for: ${event.title}\n\nYou will receive confirmation details via email.`);
+        }
+
+        // Initialize app
+        function init() {
+            createParticles();
+            renderEvents(eventsData);
+
+            // Filter button functionality
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remove active class from all buttons
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    // Add active class to clicked button
+                    btn.classList.add('active');
+                    // Filter events
+                    const category = btn.getAttribute('data-filter');
+                    filterEvents(category);
+                });
+            });
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
